@@ -1,9 +1,9 @@
-import { useCallback, useMemo, useState, type ComponentType } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ComponentType } from 'react';
 import { GOOGLE_CLIENT_ID } from '../config';
 import type { Plan } from '../model/types';
 import { cacheGet, cachePut } from '../storage/cache';
 import * as drive from '../storage/drive';
-import { AuthError, getToken, hasSession, initAuth, invalidateToken } from '../storage/googleAuth';
+import { AuthError, getToken, hasSession, initAuth, invalidateToken, refreshOnGesture, signOut } from '../storage/googleAuth';
 import { createMemoryDrive } from '../storage/memoryDrive';
 import { createSync } from '../storage/sync';
 import NewYearDialog from './NewYearDialog';
@@ -29,12 +29,14 @@ function Header({
   onResolve,
   onSignIn,
   onYears,
+  onSignOut,
 }: {
   yearLabel?: string;
   store: StatusStore;
   onResolve: (c: 'reload' | 'keep-mine') => void;
   onSignIn: () => void;
   onYears?: () => void;
+  onSignOut?: () => void;
 }) {
   const { status, detail } = useStatus(store);
   return (
@@ -63,6 +65,11 @@ function Header({
           )}
         </div>
       )}
+      {onSignOut && (
+        <button type="button" className="log-out" onClick={onSignOut}>
+          Log out
+        </button>
+      )}
     </header>
   );
 }
@@ -74,6 +81,7 @@ export function AppShell({
   yearScreen: YearScreen,
   clientId = 'configured',
   startSignedIn = false,
+  signOut,
 }: {
   sync: Sync;
   statusStore: StatusStore;
@@ -81,6 +89,7 @@ export function AppShell({
   yearScreen: ComponentType;
   clientId?: string;
   startSignedIn?: boolean;
+  signOut?: () => void;
 }) {
   const [screen, setScreen] = useState<Screen>({ kind: startSignedIn ? 'picker' : 'signin' });
   const [error, setError] = useState('');
@@ -137,6 +146,15 @@ export function AppShell({
         onResolve={resolve}
         onSignIn={reSignIn}
         onYears={() => setScreen({ kind: 'picker' })}
+        onSignOut={
+          signOut && screen.kind !== 'signin'
+            ? async () => {
+                await sync.flush().catch(() => undefined);
+                signOut();
+                setScreen({ kind: 'signin' });
+              }
+            : undefined
+        }
       />
       {error && <p className="error" role="alert">{error}</p>}
       {screen.kind === 'signin' && (
@@ -172,6 +190,21 @@ export default function App() {
     return { store, sync };
   }, [e2e]);
 
+  useEffect(() => {
+    if (e2e) return;
+    // Renew the hourly Google token on the teacher's next click, then send anything waiting.
+    const onGesture = () => {
+      const p = refreshOnGesture();
+      if (p) void p.then(() => sync.flush()).catch(() => undefined);
+    };
+    document.addEventListener('pointerdown', onGesture, true);
+    document.addEventListener('keydown', onGesture, true);
+    return () => {
+      document.removeEventListener('pointerdown', onGesture, true);
+      document.removeEventListener('keydown', onGesture, true);
+    };
+  }, [e2e, sync]);
+
   const signIn = useCallback(async () => {
     if (e2e) return;
     try {
@@ -190,6 +223,7 @@ export default function App() {
       yearScreen={YearScreen}
       clientId={e2e ? 'e2e' : GOOGLE_CLIENT_ID}
       startSignedIn={!e2e && hasSession()}
+      signOut={e2e ? undefined : signOut}
     />
   );
 }

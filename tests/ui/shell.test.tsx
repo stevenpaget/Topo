@@ -114,3 +114,11 @@ test('starts at the year list when already signed in', async () => {
   expect(await screen.findByRole('button', { name: 'Open 2026-27' })).toBeTruthy();
   expect(screen.queryByRole('button', { name: 'Sign in with Google' })).toBeNull();
 });
+
+test('Log out returns to the sign-in screen', async () => {
+  const signOut = vi.fn();
+  render(<AppShell sync={fakeSync()} statusStore={createStatusStore()} signIn={async () => {}} signOut={signOut} yearScreen={() => <Probe />} startSignedIn />);
+  await userEvent.click(await screen.findByRole('button', { name: 'Log out' }));
+  expect(signOut).toHaveBeenCalled();
+  expect(screen.getByRole('button', { name: 'Sign in with Google' })).toBeTruthy();
+});

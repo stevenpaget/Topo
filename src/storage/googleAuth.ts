@@ -103,21 +103,52 @@ function getClient(): TokenClient {
   return client;
 }
 
-export async function getToken(opts: { interactive?: boolean } = {}): Promise<string> {
-  if (token && hasSession()) return token;
+function request(prompt: string): Promise<string> {
   if (inflight) return inflight;
-  if (!clientId) throw new AuthError('no_client_id', 'Google client ID not configured');
+  if (!clientId) return Promise.reject(new AuthError('no_client_id', 'Google client ID not configured'));
   inflight = (async () => {
     await loadScript();
     return new Promise<string>((resolve, reject) => {
       settle = { resolve, reject };
-      const prompt = consented || !opts.interactive ? '' : 'consent';
       getClient().requestAccessToken({ prompt });
     });
   })().finally(() => {
     inflight = null;
   });
   return inflight;
+}
+
+export async function getToken(opts: { interactive?: boolean } = {}): Promise<string> {
+  if (token && hasSession()) return token;
+  return request(consented || !opts.interactive ? '' : 'consent');
+}
+
+const REFRESH_WINDOW_MS = 5 * 60_000;
+
+/**
+ * Call from a click or key press. Google only lets a browser-only app renew its hourly token
+ * during a user gesture, so near (or after) expiry the next click renews it without asking.
+ * Returns null when nothing needed doing.
+ */
+export function refreshOnGesture(): Promise<string> | null {
+  if (!consented || inflight) return null;
+  if (token && Date.now() < expiresAt - REFRESH_WINDOW_MS) return null;
+  return request('');
+}
+
+/** Forget the sign-in on this browser and revoke Topo's access token. */
+export function signOut(): void {
+  const old = token;
+  token = null;
+  expiresAt = 0;
+  consented = false;
+  try {
+    localStorage.removeItem(STORE_KEY);
+  } catch {
+    /* ignore */
+  }
+  const revoke = google()?.accounts?.oauth2?.revoke;
+  if (old && revoke) revoke(old, () => undefined);
 }
 
 export function invalidateToken(): void {

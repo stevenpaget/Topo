@@ -51,6 +51,9 @@ label { display: flex; flex-direction: column; gap: 0.2rem; font-size: 0.85rem; 
 .year-label { font-weight: 600; }
 .status { margin-left: auto; display: flex; gap: 0.5rem; align-items: center; font-size: 0.85rem; color: var(--muted); }
 .status-unsaved-retrying, .status-conflict, .status-error { color: #9b2c1f; }
+.log-out { font-size: 0.85rem; }
+.status + .log-out { margin-left: 0.75rem; }
+h1 + .log-out, .year-label + .log-out { margin-left: auto; }
 
 .sign-in, .year-picker, .dialog { max-width: 44rem; margin: 2rem auto; padding: 1.5rem; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
 .year-picker ul { list-style: none; padding: 0; }
