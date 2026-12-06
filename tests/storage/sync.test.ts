@@ -359,3 +359,16 @@ test('readYear reads another year without making it the open year', async () => 
   await vi.advanceTimersByTimeAsync(2000);
   expect((drive.files.get(f.id)!.data as Plan).units).toHaveLength(2); // 2026-27 untouched
 });
+
+test('replaceYear backs up the current file, overwrites it, and later saves go to it', async () => {
+  const { sync, drive } = setup();
+  await sync.createYear(plan());
+  const f = yearFile(drive);
+  await sync.replaceYear(f.id, plan({ id: 'imported', units: [] }));
+  expect((drive.files.get(f.id)!.data as Plan).id).toBe('imported');
+  expect(backups(drive).map((b) => (b.data as Plan).units.length)).toEqual([2]);
+  sync.scheduleSave(plan({ id: 'imported', units: [], events: [] }));
+  await vi.advanceTimersByTimeAsync(2000);
+  expect((drive.files.get(f.id)!.data as Plan).events).toEqual([]);
+  expect([...drive.files.values()].filter((x) => x.name === 'Topo – 2026-27.json')).toHaveLength(1);
+});

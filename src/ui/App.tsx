@@ -120,6 +120,23 @@ export function AppShell({
     }
   }
 
+  async function importYear(plan: Plan) {
+    setError('');
+    try {
+      const existing = (await sync.listYears()).find((y) => y.yearLabel === plan.yearLabel);
+      if (!existing) {
+        await sync.createYear(plan);
+      } else {
+        const next = plan.outcomes.length ? plan : { ...plan, outcomes: (await sync.readYear(existing.fileId)).outcomes };
+        await sync.replaceYear(existing.fileId, next);
+        plan = next;
+      }
+      setScreen({ kind: 'year', plan });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    }
+  }
+
   async function resolve(choice: 'reload' | 'keep-mine') {
     setError('');
     try {
@@ -180,7 +197,8 @@ export function AppShell({
       {screen.kind === 'picker' && <YearPicker listYears={listYears} onOpen={open} onNew={() => void newYear('new')} onImport={() => void newYear('import')} />}
       {screen.kind === 'import' && (
         <ImportYearDialog
-          onCreate={create}
+          onCreate={importYear}
+          existing={screen.sources.map((y) => y.yearLabel)}
           onCancel={() => setScreen({ kind: 'picker' })}
           sources={screen.sources.map((y) => ({ yearLabel: y.yearLabel, load: () => sync.readYear(y.fileId) }))}
         />

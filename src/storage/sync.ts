@@ -182,6 +182,22 @@ export function createSync(deps: SyncDeps, onStatus: (s: SyncStatus, detail?: st
     status('saved');
   }
 
+  /** Overwrite an existing year file with an imported plan, after a forced backup of what was there. */
+  async function replaceYear(fileId: string, plan: Plan): Promise<void> {
+    const meta = await withAuth(async (token) => {
+      await writeBackup(token, plan.yearLabel, () => drive.readJson(token, fileId), true);
+      return drive.updateJson(token, fileId, plan);
+    });
+    if (timer) clearTimeout(timer);
+    timer = null;
+    pending = null;
+    retryCount = 0;
+    inConflict = false;
+    current = { yearLabel: plan.yearLabel, fileId, baseVersion: meta.version };
+    await putCache(plan, false);
+    status('saved');
+  }
+
   /** Read a year file without opening it (used to copy classes and outcomes into a new year). */
   async function readYear(fileId: string): Promise<Plan> {
     return migrate(await withAuth((token) => drive.readJson(token, fileId))).plan;
@@ -270,5 +286,5 @@ export function createSync(deps: SyncDeps, onStatus: (s: SyncStatus, detail?: st
     });
   }
 
-  return { listYears, createYear, readYear, openYear, scheduleSave, flush, resolveConflict };
+  return { listYears, createYear, replaceYear, readYear, openYear, scheduleSave, flush, resolveConflict };
 }

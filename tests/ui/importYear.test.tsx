@@ -66,3 +66,10 @@ test('the year screen can export the year as text', async () => {
   expect(text).toMatch(/^# 2026-27\nFirst Monday: /);
   expect(text).toContain('## Math 7');
 });
+
+test('importing over an existing year offers to replace it', () => {
+  render(<ImportYearDialog onCreate={() => {}} onCancel={() => {}} existing={['2026-27']} />);
+  paste(TEXT);
+  expect(screen.getByText(/You already have a 2026-27 year\. Importing replaces it/)).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Replace 2026-27' })).toBeEnabled();
+});

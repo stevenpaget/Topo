@@ -10,11 +10,14 @@ export default function ImportYearDialog({
   onCreate,
   onCancel,
   sources = [],
+  existing = [],
 }: {
   onCreate: (plan: Plan) => void;
   onCancel: () => void;
   /** Earlier years whose outcome list can be copied into the imported year. */
   sources?: YearSource[];
+  /** Year labels that already exist; importing one of these replaces it. */
+  existing?: string[];
 }) {
   const [text, setText] = useState('');
   const [from, setFrom] = useState('');
@@ -42,6 +45,7 @@ export default function ImportYearDialog({
     onCreate(next);
   }
 
+  const replacing = !!plan && existing.includes(plan.yearLabel);
   const teaching = plan ? plan.weeks.filter((_, i) => isTeaching(plan.weeks, i)).length : 0;
   const breakWeeks = plan ? plan.weeks.length - teaching : 0;
 
@@ -110,13 +114,18 @@ export default function ImportYearDialog({
           </select>
         </label>
       )}
+      {replacing && (
+        <p className="warning">
+          {`You already have a ${plan!.yearLabel} year. Importing replaces it. A backup of the current version is saved in your Drive (Topo › backups), and its outcomes are kept unless you choose others above.`}
+        </p>
+      )}
       {loadError && <p className="error" role="alert">{loadError}</p>}
       <div className="actions">
         <button type="button" onClick={onCancel}>
           Cancel
         </button>
         <button type="button" className="primary" onClick={() => void create()} disabled={!plan || busy}>
-          Create year
+          {replacing ? `Replace ${plan!.yearLabel}` : 'Create year'}
         </button>
       </div>
     </div>

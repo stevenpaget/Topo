@@ -14,6 +14,7 @@ function fakeSync() {
     createYear: vi.fn(async () => {}),
     openYear: vi.fn(async () => plan()),
     readYear: vi.fn(async () => plan()),
+    replaceYear: vi.fn(async () => {}),
     scheduleSave: vi.fn(),
     flush: vi.fn(async () => {}),
     resolveConflict: vi.fn(async (): Promise<Plan | void> => ({ ...plan(), id: 'reloaded' })),
@@ -128,4 +129,19 @@ test('Import year opens the import screen from the year list', async () => {
   render(<AppShell sync={fakeSync()} statusStore={createStatusStore()} signIn={async () => {}} yearScreen={() => <Probe />} startSignedIn />);
   await userEvent.click(await screen.findByRole('button', { name: 'Import year' }));
   expect(await screen.findByLabelText('Year text')).toBeInTheDocument();
+});
+
+test('importing a year that exists replaces it, keeping its outcomes', async () => {
+  const sync = fakeSync();
+  (sync as any).replaceYear = vi.fn(async () => {});
+  render(<AppShell sync={sync} statusStore={createStatusStore()} signIn={async () => {}} yearScreen={() => <Probe />} startSignedIn />);
+  await userEvent.click(await screen.findByRole('button', { name: 'Import year' }));
+  fireEvent.change(await screen.findByLabelText('Year text'), { target: { value: 'First Monday: 2026-08-31\nLast day: 2027-06-24\n\n## Science\nStructures · wk 1–4\n' } });
+  await userEvent.click(screen.getByRole('button', { name: 'Replace 2026-27' }));
+  const [fileId, replaced] = (sync as any).replaceYear.mock.calls[0];
+  expect(fileId).toBe('f1');
+  expect(replaced.units.map((u: any) => u.name)).toEqual(['Structures']);
+  expect(replaced.outcomes).toEqual(plan().outcomes);
+  expect(sync.createYear).not.toHaveBeenCalled();
+  expect(await screen.findByText(/probe:/)).toBeInTheDocument();
 });
