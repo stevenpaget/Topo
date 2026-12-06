@@ -187,3 +187,26 @@ button.small { font-size: 0.72rem; padding: 0.05rem 0.4rem; }
 .import-year .file-button { align-self: flex-start; margin: 0.5rem 0; }
 .import-year .import-preview ul { margin: 0.25rem 0; padding-left: 1.2rem; }
 .tabs .tab-action { margin-left: auto; font-size: 0.85rem; }
+
+/* Outcome picker */
+.picker-backdrop { position: fixed; inset: 0; background: rgba(30, 30, 28, 0.25); display: flex; align-items: center; justify-content: center; z-index: 50; }
+.outcome-picker { width: min(52rem, 94vw); max-height: 88vh; display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18); outline: none; }
+.outcome-picker header, .outcome-picker footer { display: flex; align-items: center; gap: 1rem; padding: 0.8rem 1.1rem; }
+.outcome-picker header { border-bottom: 1px solid var(--line); }
+.outcome-picker header h2 { font-size: 1rem; margin: 0; }
+.outcome-picker .count { margin-left: auto; color: var(--muted); font-size: 0.85rem; }
+.outcome-picker footer { border-top: 1px solid var(--line); justify-content: flex-end; }
+.picker-bar { display: flex; gap: 0.75rem; align-items: center; padding: 0.6rem 1.1rem; }
+.picker-bar input[type='search'] { flex: 1; }
+label.inline { flex-direction: row; align-items: center; gap: 0.35rem; white-space: nowrap; }
+.picker-body { overflow-y: auto; padding: 0 1.1rem 0.8rem; }
+.picker-body fieldset { border: none; padding: 0; margin: 0.6rem 0 0; }
+.picker-body legend { padding: 0; }
+.picker-body .suggested { background: #eef5f1; border-radius: 8px; padding: 0.4rem 0.6rem 0.5rem; }
+.picker-body .suggested legend { font-size: 0.8rem; color: #085041; padding-top: 0.4rem; }
+.picker-subject h3 { margin: 1rem 0 0; font-size: 0.95rem; }
+.strand-box { flex-direction: row; align-items: center; gap: 0.4rem; font-weight: 600; color: var(--muted); font-size: 0.85rem; }
+.outcome-box { flex-direction: row; align-items: flex-start; gap: 0.5rem; padding: 0.25rem 0 0.25rem 1.3rem; color: var(--ink); font-size: 0.88rem; }
+.outcome-box input { margin-top: 0.2rem; }
+.outcome-box .outcome-code { flex: 0 0 6.5rem; }
+.choose-outcomes { align-self: flex-start; margin-top: 0.3rem; }

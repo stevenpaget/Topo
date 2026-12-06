@@ -170,3 +170,41 @@ test('the Outcomes tab shows the year outcome list', async () => {
   await userEvent.click(screen.getByRole('tab', { name: 'Outcomes' }));
   expect(screen.getByRole('searchbox', { name: 'Search outcomes' })).toBeInTheDocument();
 });
+
+async function openPicker() {
+  const panel = await openUnit(/^Ratios/);
+  await userEvent.click(within(panel).getByRole('button', { name: 'Choose outcomes' }));
+  return screen.getByRole('dialog', { name: 'Choose outcomes for Ratios' });
+}
+
+test('the outcome picker lists the unit’s class outcomes and ticking links or unlinks them', async () => {
+  const { lastSaved } = renderWithPlan(<YearScreen initialTab="year" />);
+  const picker = await openPicker();
+  expect(within(picker).getByRole('checkbox', { name: /^M7\.N10\.1/ })).toBeChecked();
+  expect(within(picker).queryByRole('checkbox', { name: /^SC7\.D\.2/ })).toBeNull();
+  await userEvent.click(within(picker).getAllByRole('checkbox', { name: /^M7\.N10\.2/ })[0]);
+  expect(unit(lastSaved(), 'u-ratios').outcomeCodes).toEqual(['M7.N10.1', 'M7.N10.2']);
+  await userEvent.click(within(picker).getByRole('checkbox', { name: /^M7\.N10\.1/ }));
+  expect(unit(lastSaved(), 'u-ratios').outcomeCodes).toEqual(['M7.N10.2']);
+  await userEvent.click(within(picker).getByRole('button', { name: 'Done' }));
+  expect(screen.queryByRole('dialog', { name: /Choose outcomes/ })).toBeNull();
+});
+
+test('the picker suggests outcomes from the unit’s wording', async () => {
+  renderWithPlan(<YearScreen initialTab="year" />);
+  const picker = await openPicker();
+  const suggested = within(picker).getByRole('group', { name: 'Suggested' });
+  expect(within(suggested).getByRole('checkbox', { name: /^M7\.N10\.2/ })).toBeInTheDocument();
+});
+
+test('a strand box ticks every outcome in it; other classes can be shown; search narrows', async () => {
+  const { lastSaved } = renderWithPlan(<YearScreen initialTab="year" />);
+  const picker = await openPicker();
+  await userEvent.click(within(picker).getByRole('checkbox', { name: 'All of Number' }));
+  expect(unit(lastSaved(), 'u-ratios').outcomeCodes).toEqual(['M7.N10.1', 'M7.N10.2']);
+  await userEvent.click(within(picker).getByRole('checkbox', { name: 'Show all classes' }));
+  expect(within(picker).getByRole('checkbox', { name: /^SC7\.D\.2/ })).toBeInTheDocument();
+  await userEvent.type(within(picker).getByRole('searchbox', { name: 'Search outcomes' }), 'forces');
+  expect(within(picker).queryByRole('checkbox', { name: /^M7\.N10\.1/ })).toBeNull();
+  expect(within(picker).getByRole('checkbox', { name: /^SC7\.D\.2/ })).toBeInTheDocument();
+});

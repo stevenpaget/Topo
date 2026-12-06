@@ -5,6 +5,7 @@ import type { Lesson, Unit } from '../model/types';
 import { isTeaching, teachingOffset, unitEnd, weekOfLesson } from '../model/weeks';
 import ChoicePopover from './ChoicePopover';
 import { ChipInput, LinksEditor, ListEditor, TextArea, TextField, WeekSelect, copyText, weekOptionLabel } from './fields';
+import OutcomePicker from './OutcomePicker';
 import { usePlan } from './PlanContext';
 
 type Choice = { title: string; options: { label: string; value: string }[]; onChoose: (v: string) => void };
@@ -13,6 +14,7 @@ const UNSCHEDULED = 'unscheduled';
 
 export default function UnitPanel({ unitId, isNew, onClose }: { unitId: string; isNew?: boolean; onClose: () => void }) {
   const { plan, dispatch } = usePlan();
+  const [picking, setPicking] = useState(false);
   const [choice, setChoice] = useState<Choice | null>(null);
   const [lessonTitle, setLessonTitle] = useState('');
   const [lessonWeek, setLessonWeek] = useState<string>(UNSCHEDULED);
@@ -227,6 +229,10 @@ export default function UnitPanel({ unitId, isNew, onClose }: { unitId: string; 
         onChange={(outcomeCodes) => update({ outcomeCodes })}
         options={plan.outcomes.map((o) => ({ value: o.code, label: o.description }))}
       />
+      <button type="button" className="choose-outcomes" onClick={() => setPicking(true)}>
+        Choose outcomes
+      </button>
+      {picking && <OutcomePicker plan={plan} unit={u} onChange={(outcomeCodes) => update({ outcomeCodes })} onClose={() => setPicking(false)} />}
 
       <TextArea label="Prompt" value={u.prompt} onCommit={(prompt) => update({ prompt })} />
       <button type="button" onClick={() => copy(u.prompt, 'Prompt')} disabled={!u.prompt}>Copy prompt</button>
