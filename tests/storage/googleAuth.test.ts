@@ -1,4 +1,4 @@
-import { initAuth, getToken, invalidateToken, AuthError, _resetAuthForTests } from '../../src/storage/googleAuth';
+import { initAuth, getToken, invalidateToken, hasSession, AuthError, _resetAuthForTests } from '../../src/storage/googleAuth';
 
 type Cfg = { callback: (r: any) => void; error_callback?: (e: any) => void };
 let cfg: Cfg;
@@ -6,6 +6,7 @@ let requests: Array<{ prompt?: string }>;
 let reply: (cfg: Cfg) => void;
 
 beforeEach(() => {
+  localStorage.clear();
   _resetAuthForTests();
   requests = [];
   reply = (c) => c.callback({ access_token: 'tok1', expires_in: 3600 });
@@ -59,4 +60,29 @@ test('popup closed becomes AuthError', async () => {
   const err = await getToken({ interactive: true }).catch((e) => e);
   expect(err).toBeInstanceOf(AuthError);
   expect(err.code).toBe('popup_closed');
+});
+
+test('a token survives a page reload until it expires', async () => {
+  await getToken({ interactive: true });
+  _resetAuthForTests(); // simulates a reload: memory gone, browser storage kept
+  initAuth('client-123');
+  expect(hasSession()).toBe(true);
+  expect(await getToken()).toBe('tok1');
+  expect(requests).toHaveLength(1);
+});
+
+test('an expired stored token is not used', async () => {
+  reply = (c) => c.callback({ access_token: 'tok1', expires_in: 30 });
+  await getToken({ interactive: true });
+  _resetAuthForTests();
+  initAuth('client-123');
+  expect(hasSession()).toBe(false);
+});
+
+test('invalidateToken forgets the stored token', async () => {
+  await getToken({ interactive: true });
+  invalidateToken();
+  _resetAuthForTests();
+  initAuth('client-123');
+  expect(hasSession()).toBe(false);
 });

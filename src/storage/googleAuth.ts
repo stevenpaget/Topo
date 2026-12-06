@@ -1,6 +1,8 @@
 import { DRIVE_SCOPE } from '../config';
 
 const GIS_SRC = 'https://accounts.google.com/gsi/client';
+/** Keeps the short-lived access token across page reloads (it expires within an hour; scope is drive.file only). */
+const STORE_KEY = 'topo:auth';
 
 export class AuthError extends Error {
   constructor(public code: string, message: string) {
@@ -40,8 +42,36 @@ function loadScript(): Promise<void> {
   return scriptPromise;
 }
 
+function saveSession(): void {
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify({ token, expiresAt, consented }));
+  } catch {
+    /* storage unavailable: sign-in just won't survive a reload */
+  }
+}
+
+function restoreSession(): void {
+  try {
+    const s = JSON.parse(localStorage.getItem(STORE_KEY) ?? 'null');
+    if (!s) return;
+    consented = !!s.consented;
+    if (typeof s.token === 'string' && typeof s.expiresAt === 'number') {
+      token = s.token;
+      expiresAt = s.expiresAt;
+    }
+  } catch {
+    /* ignore a damaged entry */
+  }
+}
+
+/** True when a stored token is still usable, so the app can skip the sign-in screen. */
+export function hasSession(): boolean {
+  return !!token && Date.now() < expiresAt - 60_000;
+}
+
 export function initAuth(id: string): void {
   clientId = id;
+  restoreSession();
   void loadScript().catch(() => undefined);
 }
 
@@ -61,6 +91,7 @@ function getClient(): TokenClient {
       token = r.access_token;
       expiresAt = Date.now() + (r.expires_in ?? 3600) * 1000;
       consented = true;
+      saveSession();
       s.resolve(token);
     },
     error_callback: (e: { type?: string; message?: string }) => {
@@ -73,7 +104,7 @@ function getClient(): TokenClient {
 }
 
 export async function getToken(opts: { interactive?: boolean } = {}): Promise<string> {
-  if (token && Date.now() < expiresAt - 60_000) return token;
+  if (token && hasSession()) return token;
   if (inflight) return inflight;
   if (!clientId) throw new AuthError('no_client_id', 'Google client ID not configured');
   inflight = (async () => {
@@ -92,6 +123,7 @@ export async function getToken(opts: { interactive?: boolean } = {}): Promise<st
 export function invalidateToken(): void {
   token = null;
   expiresAt = 0;
+  saveSession();
 }
 
 export function _resetAuthForTests(): void {

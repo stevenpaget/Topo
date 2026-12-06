@@ -108,3 +108,9 @@ test('a failed conflict resolution shows the error (review #5)', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Keep mine' }));
   expect(await screen.findByText(/Failed to fetch/)).toBeInTheDocument();
 });
+
+test('starts at the year list when already signed in', async () => {
+  render(<AppShell sync={fakeSync()} statusStore={createStatusStore()} signIn={async () => {}} yearScreen={() => <Probe />} startSignedIn />);
+  expect(await screen.findByRole('button', { name: 'Open 2026-27' })).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Sign in with Google' })).toBeNull();
+});

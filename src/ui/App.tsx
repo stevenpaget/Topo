@@ -3,7 +3,7 @@ import { GOOGLE_CLIENT_ID } from '../config';
 import type { Plan } from '../model/types';
 import { cacheGet, cachePut } from '../storage/cache';
 import * as drive from '../storage/drive';
-import { AuthError, getToken, initAuth, invalidateToken } from '../storage/googleAuth';
+import { AuthError, getToken, hasSession, initAuth, invalidateToken } from '../storage/googleAuth';
 import { createMemoryDrive } from '../storage/memoryDrive';
 import { createSync } from '../storage/sync';
 import NewYearDialog from './NewYearDialog';
@@ -73,14 +73,16 @@ export function AppShell({
   signIn,
   yearScreen: YearScreen,
   clientId = 'configured',
+  startSignedIn = false,
 }: {
   sync: Sync;
   statusStore: StatusStore;
   signIn: () => Promise<void>;
   yearScreen: ComponentType;
   clientId?: string;
+  startSignedIn?: boolean;
 }) {
-  const [screen, setScreen] = useState<Screen>({ kind: 'signin' });
+  const [screen, setScreen] = useState<Screen>({ kind: startSignedIn ? 'picker' : 'signin' });
   const [error, setError] = useState('');
   const { status, detail } = useStatus(statusStore);
   const listYears = useCallback(() => sync.listYears(), [sync]);
@@ -180,5 +182,14 @@ export default function App() {
     }
   }, [e2e]);
 
-  return <AppShell sync={sync} statusStore={store} signIn={signIn} yearScreen={YearScreen} clientId={e2e ? 'e2e' : GOOGLE_CLIENT_ID} />;
+  return (
+    <AppShell
+      sync={sync}
+      statusStore={store}
+      signIn={signIn}
+      yearScreen={YearScreen}
+      clientId={e2e ? 'e2e' : GOOGLE_CLIENT_ID}
+      startSignedIn={!e2e && hasSession()}
+    />
+  );
 }
