@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { planToYearText } from '../model/yearText';
 import { download } from './download';
+import CoverageView from './CoverageView';
 import EventPanel from './EventPanel';
 import { usePlan } from './PlanContext';
 import OutcomesView from './OutcomesView';
@@ -9,7 +10,7 @@ import UnitPanel from './UnitPanel';
 import WeekView from './WeekView';
 import YearView, { type OpenTarget } from './YearView';
 
-type Tab = 'week' | 'year' | 'outcomes';
+type Tab = 'week' | 'year' | 'outcomes' | 'coverage';
 
 export default function YearScreen({ initialTab = 'week' }: { initialTab?: Tab }) {
   const { plan } = usePlan();
@@ -39,6 +40,9 @@ export default function YearScreen({ initialTab = 'week' }: { initialTab?: Tab }
           <button type="button" role="tab" aria-selected={tab === 'outcomes'} onClick={() => setTab('outcomes')}>
             Outcomes
           </button>
+          <button type="button" role="tab" aria-selected={tab === 'coverage'} onClick={() => setTab('coverage')}>
+            Coverage
+          </button>
           <button type="button" className="tab-action" onClick={() => download(`Topo ${plan.yearLabel}.txt`, planToYearText(plan))}>
             Export year text
           </button>
@@ -46,6 +50,7 @@ export default function YearScreen({ initialTab = 'week' }: { initialTab?: Tab }
         {tab === 'week' && <WeekView onOpen={setOpen} />}
         {tab === 'year' && <YearView onOpen={setOpen} />}
         {tab === 'outcomes' && <OutcomesView />}
+        {tab === 'coverage' && <CoverageView />}
       </div>
       {open?.kind === 'unit' && <UnitPanel key={open.id} unitId={open.id} isNew={open.isNew} onClose={close} />}
       {open?.kind === 'event' && <EventPanel key={open.id} eventId={open.id} isNew={open.isNew} onClose={close} />}
