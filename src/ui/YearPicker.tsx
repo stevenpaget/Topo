@@ -4,10 +4,12 @@ export default function YearPicker({
   listYears,
   onOpen,
   onNew,
+  onImport,
 }: {
   listYears: () => Promise<{ yearLabel: string; fileId: string }[]>;
   onOpen: (fileId: string) => void;
   onNew: () => void;
+  onImport?: () => void;
 }) {
   const [years, setYears] = useState<{ yearLabel: string; fileId: string }[] | null>(null);
   const [error, setError] = useState('');
@@ -37,6 +39,11 @@ export default function YearPicker({
       <button type="button" className="primary" onClick={onNew}>
         New year
       </button>
+      {onImport && (
+        <button type="button" onClick={onImport}>
+          Import year
+        </button>
+      )}
     </section>
   );
 }

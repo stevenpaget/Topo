@@ -123,3 +123,9 @@ test('Log out returns to the sign-in screen', async () => {
   expect(signOut).toHaveBeenCalled();
   expect(screen.getByRole('button', { name: 'Sign in with Google' })).toBeTruthy();
 });
+
+test('Import year opens the import screen from the year list', async () => {
+  render(<AppShell sync={fakeSync()} statusStore={createStatusStore()} signIn={async () => {}} yearScreen={() => <Probe />} startSignedIn />);
+  await userEvent.click(await screen.findByRole('button', { name: 'Import year' }));
+  expect(await screen.findByLabelText('Year text')).toBeInTheDocument();
+});

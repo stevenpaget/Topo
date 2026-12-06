@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { OUTCOMES_HEADER, outcomesToCsv, parseOutcomesCsv } from '../model/outcomesCsv';
 import type { Outcome, Plan } from '../model/types';
+import { download } from './download';
 import { usePlan } from './PlanContext';
 
 type Preview = { outcomes: Outcome[]; errors: string[] };
@@ -26,14 +27,6 @@ function matches(o: Outcome, query: string): boolean {
   return query.toLowerCase().split(/\s+/).filter(Boolean).every((w) => hay.includes(w));
 }
 
-function download(name: string, text: string) {
-  const url = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }));
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = name;
-  a.click();
-  URL.revokeObjectURL(url);
-}
 
 export default function OutcomesView() {
   const { plan, dispatch } = usePlan();
@@ -70,7 +63,7 @@ export default function OutcomesView() {
             }}
           />
         </label>
-        <button type="button" onClick={() => download(`Topo outcomes ${plan.yearLabel}.csv`, outcomesToCsv(plan.outcomes))} disabled={!plan.outcomes.length}>
+        <button type="button" onClick={() => download(`Topo outcomes ${plan.yearLabel}.csv`, outcomesToCsv(plan.outcomes), 'text/csv;charset=utf-8')} disabled={!plan.outcomes.length}>
           Export CSV
         </button>
       </div>

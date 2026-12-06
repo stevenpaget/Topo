@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
+import { planToYearText } from '../model/yearText';
+import { download } from './download';
 import EventPanel from './EventPanel';
+import { usePlan } from './PlanContext';
 import OutcomesView from './OutcomesView';
 import ThemeSpanPanel from './ThemeSpanPanel';
 import UnitPanel from './UnitPanel';
@@ -9,6 +12,7 @@ import YearView, { type OpenTarget } from './YearView';
 type Tab = 'week' | 'year' | 'outcomes';
 
 export default function YearScreen({ initialTab = 'week' }: { initialTab?: Tab }) {
+  const { plan } = usePlan();
   const [tab, setTab] = useState<Tab>(initialTab);
   const [open, setOpen] = useState<OpenTarget | null>(null);
   const close = useCallback(() => setOpen(null), []);
@@ -34,6 +38,9 @@ export default function YearScreen({ initialTab = 'week' }: { initialTab?: Tab }
           </button>
           <button type="button" role="tab" aria-selected={tab === 'outcomes'} onClick={() => setTab('outcomes')}>
             Outcomes
+          </button>
+          <button type="button" className="tab-action" onClick={() => download(`Topo ${plan.yearLabel}.txt`, planToYearText(plan))}>
+            Export year text
           </button>
         </div>
         {tab === 'week' && <WeekView onOpen={setOpen} />}

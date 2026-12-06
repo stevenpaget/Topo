@@ -181,3 +181,9 @@ button.small { font-size: 0.72rem; padding: 0.05rem 0.4rem; }
 .outcome-text small { color: var(--muted); font-size: 0.75rem; }
 .outcome-text small.used { color: #085041; }
 .empty { color: var(--muted); }
+
+/* Import year */
+.import-year textarea { font-family: ui-monospace, monospace; font-size: 0.8rem; width: 100%; }
+.import-year .file-button { align-self: flex-start; margin: 0.5rem 0; }
+.import-year .import-preview ul { margin: 0.25rem 0; padding-left: 1.2rem; }
+.tabs .tab-action { margin-left: auto; font-size: 0.85rem; }

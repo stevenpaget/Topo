@@ -6,6 +6,7 @@ import * as drive from '../storage/drive';
 import { AuthError, getToken, hasSession, initAuth, invalidateToken, refreshOnGesture, signOut } from '../storage/googleAuth';
 import { createMemoryDrive } from '../storage/memoryDrive';
 import { createSync } from '../storage/sync';
+import ImportYearDialog from './ImportYearDialog';
 import NewYearDialog from './NewYearDialog';
 import { PlanProvider } from './PlanContext';
 import SignIn from './SignIn';
@@ -15,7 +16,7 @@ import YearScreen from './YearScreen';
 
 export type Sync = ReturnType<typeof createSync>;
 
-type Screen = { kind: 'signin' } | { kind: 'picker' } | { kind: 'new'; sources: { yearLabel: string; fileId: string }[] } | { kind: 'year'; plan: Plan };
+type Screen = { kind: 'signin' } | { kind: 'picker' } | { kind: 'new' | 'import'; sources: { yearLabel: string; fileId: string }[] } | { kind: 'year'; plan: Plan };
 
 const STATUS_TEXT = {
   saved: 'All changes saved',
@@ -129,14 +130,14 @@ export function AppShell({
     }
   }
 
-  async function newYear() {
+  async function newYear(kind: 'new' | 'import') {
     let sources: { yearLabel: string; fileId: string }[] = [];
     try {
       sources = await sync.listYears();
     } catch {
       /* offer defaults only */
     }
-    setScreen({ kind: 'new', sources });
+    setScreen({ kind, sources });
   }
 
   async function reSignIn() {
@@ -176,7 +177,14 @@ export function AppShell({
           }}
         />
       )}
-      {screen.kind === 'picker' && <YearPicker listYears={listYears} onOpen={open} onNew={() => void newYear()} />}
+      {screen.kind === 'picker' && <YearPicker listYears={listYears} onOpen={open} onNew={() => void newYear('new')} onImport={() => void newYear('import')} />}
+      {screen.kind === 'import' && (
+        <ImportYearDialog
+          onCreate={create}
+          onCancel={() => setScreen({ kind: 'picker' })}
+          sources={screen.sources.map((y) => ({ yearLabel: y.yearLabel, load: () => sync.readYear(y.fileId) }))}
+        />
+      )}
       {screen.kind === 'new' && (
         <NewYearDialog
           onCreate={create}
