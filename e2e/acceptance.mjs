@@ -3,7 +3,7 @@
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 
-const base = process.argv[2] ?? 'http://localhost:4180/topo/';
+const base = process.argv[2] ?? 'http://localhost:4180/';
 const shots = process.argv[3] ?? '.';
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2 });

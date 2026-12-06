@@ -18,12 +18,12 @@ End-to-end check (uses an in-browser stand-in for Drive; no Google account neede
 ```bash
 npx vite build --mode test-e2e --outDir /tmp/topo-e2e
 npx vite preview --mode test-e2e --outDir /tmp/topo-e2e --port 4180 &
-node e2e/acceptance.mjs http://localhost:4180/topo/ /tmp
+node e2e/acceptance.mjs http://localhost:4180/ /tmp
 ```
 
 ## Deploy
 
-Pushing to `main` runs `.github/workflows/deploy.yml`, which tests, builds and publishes to GitHub Pages at `https://<owner>.github.io/topo/`.
+Pushing to `main` runs `.github/workflows/deploy.yml`, which tests, builds and publishes to GitHub Pages at `https://<owner>.github.io/<repo>/` (the repo name is case-sensitive in the address).
 
 One-time setup:
 
