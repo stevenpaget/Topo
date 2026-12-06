@@ -69,6 +69,15 @@ function normalise(p: any): Plan {
       notes: str(t.notes),
     })),
     flags: arr(p.flags),
+    outcomes: arr(p.outcomes)
+      .map((o: any) => ({
+        subject: str(o?.subject),
+        strand: str(o?.strand),
+        learningOutcome: str(o?.learningOutcome),
+        code: str(o?.code).trim(),
+        description: str(o?.description),
+      }))
+      .filter((o: { code: string }) => o.code),
   };
 }
 

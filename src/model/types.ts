@@ -10,6 +10,16 @@ export interface Plan {
   events: TopoEvent[];
   themes: Theme[];
   flags: Flag[];
+  outcomes: Outcome[]; // this year's curriculum outcomes; each year keeps its own list
+}
+
+/** One assessable outcome, in the classroom tool's CSV shape (subject,strand,learning_outcome,code,description). */
+export interface Outcome {
+  subject: string;
+  strand: string;
+  learningOutcome: string;
+  code: string;
+  description: string;
 }
 
 export interface Week {

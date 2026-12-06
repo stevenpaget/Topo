@@ -182,6 +182,11 @@ export function createSync(deps: SyncDeps, onStatus: (s: SyncStatus, detail?: st
     status('saved');
   }
 
+  /** Read a year file without opening it (used to copy classes and outcomes into a new year). */
+  async function readYear(fileId: string): Promise<Plan> {
+    return migrate(await withAuth((token) => drive.readJson(token, fileId))).plan;
+  }
+
   async function openYear(fileId: string): Promise<Plan> {
     const { meta, raw } = await withAuth(async (token) => ({
       meta: await drive.getFileMeta(token, fileId),
@@ -265,5 +270,5 @@ export function createSync(deps: SyncDeps, onStatus: (s: SyncStatus, detail?: st
     });
   }
 
-  return { listYears, createYear, openYear, scheduleSave, flush, resolveConflict };
+  return { listYears, createYear, readYear, openYear, scheduleSave, flush, resolveConflict };
 }

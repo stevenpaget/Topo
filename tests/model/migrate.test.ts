@@ -33,3 +33,11 @@ test('not a Topo file', () => {
 test('newer version is refused', () => {
   expect(() => migrate({ ...structuredClone(fixture), schemaVersion: 2 })).toThrow(/newer version/);
 });
+
+test('a year file without outcomes gets an empty list; outcomes are kept and cleaned', () => {
+  const raw = structuredClone(fixture) as any;
+  delete raw.outcomes;
+  expect(migrate(raw).plan.outcomes).toEqual([]);
+  raw.outcomes = [{ code: 'M7.N1.1', subject: 'Math 7', description: 'x', strand: 3 }];
+  expect(migrate(raw).plan.outcomes).toEqual([{ code: 'M7.N1.1', subject: 'Math 7', strand: '', learningOutcome: '', description: 'x' }]);
+});

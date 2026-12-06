@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import type { Link, Week } from '../model/types';
 
 /** Text input that keeps a local draft and commits on blur or Enter. */
@@ -149,8 +149,23 @@ function EditableItem({ value, label, onCommit }: { value: string; label: string
   return <input aria-label={label} value={draft} onChange={(e) => setDraft(e.target.value)} onBlur={() => draft !== value && onCommit(draft)} />;
 }
 
-export function ChipInput({ label, addLabel, values, onChange }: { label: string; addLabel: string; values: string[]; onChange: (v: string[]) => void }) {
+export function ChipInput({
+  label,
+  addLabel,
+  values,
+  onChange,
+  options,
+}: {
+  label: string;
+  addLabel: string;
+  values: string[];
+  onChange: (v: string[]) => void;
+  /** Known values (e.g. this year's outcome codes) offered as suggestions; chips not in the list are marked. */
+  options?: { value: string; label: string }[];
+}) {
   const [draft, setDraft] = useState('');
+  const listId = useId();
+  const known = options ? new Map(options.map((o) => [o.value, o.label])) : null;
   const add = () => {
     const v = draft.trim();
     if (!v || values.includes(v)) {
@@ -165,7 +180,11 @@ export function ChipInput({ label, addLabel, values, onChange }: { label: string
       <legend>{label}</legend>
       <div className="chips">
         {values.map((v) => (
-          <span key={v} className="code-chip">
+          <span
+            key={v}
+            className={`code-chip${known && !known.has(v) ? ' unknown' : ''}`}
+            title={known ? (known.get(v) ?? "Not in this year's outcome list") : undefined}
+          >
             {v}
             <button type="button" aria-label={`Remove ${v}`} onClick={() => onChange(values.filter((x) => x !== v))}>×</button>
           </span>
@@ -173,6 +192,7 @@ export function ChipInput({ label, addLabel, values, onChange }: { label: string
         <input
           aria-label={addLabel}
           placeholder={addLabel}
+          list={options ? listId : undefined}
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={(e) => {
@@ -183,6 +203,13 @@ export function ChipInput({ label, addLabel, values, onChange }: { label: string
           }}
           onBlur={add}
         />
+        {options && (
+          <datalist id={listId}>
+            {options.map((o) => (
+              <option key={o.value} value={o.value} label={o.label} />
+            ))}
+          </datalist>
+        )}
       </div>
     </fieldset>
   );

@@ -1,4 +1,4 @@
-import type { Lesson, Plan, Subject, Theme, TopoEvent, Unit, Week } from './types';
+import type { Lesson, Outcome, Plan, Subject, Theme, TopoEvent, Unit, Week } from './types';
 import { moveUnit, relayout, removeUnit, resizeUnit, type GapMode, type ShiftMode } from './schedule';
 
 export type PlanAction =
@@ -18,6 +18,7 @@ export type PlanAction =
   | { type: 'theme/remove'; id: string }
   | { type: 'week/update'; index: number; patch: Partial<Pick<Week, 'note' | 'isBreak'>> }
   | { type: 'subject/update'; id: string; patch: Partial<Omit<Subject, 'id'>> }
+  | { type: 'outcomes/replace'; outcomes: Outcome[] }
   | { type: 'plan/replace'; plan: Plan };
 
 function named<T extends { name?: string }>(patch: T, fallback: string): T {
@@ -93,6 +94,8 @@ export function planReducer(plan: Plan, action: PlanAction): Plan {
     }
     case 'subject/update':
       return { ...plan, subjects: plan.subjects.map((s) => (s.id === action.id ? { ...s, ...action.patch } : s)) };
+    case 'outcomes/replace':
+      return { ...plan, outcomes: action.outcomes };
     case 'plan/replace':
       return action.plan;
   }

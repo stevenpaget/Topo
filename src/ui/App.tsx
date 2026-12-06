@@ -15,7 +15,7 @@ import YearScreen from './YearScreen';
 
 export type Sync = ReturnType<typeof createSync>;
 
-type Screen = { kind: 'signin' } | { kind: 'picker' } | { kind: 'new' } | { kind: 'year'; plan: Plan };
+type Screen = { kind: 'signin' } | { kind: 'picker' } | { kind: 'new'; sources: { yearLabel: string; fileId: string }[] } | { kind: 'year'; plan: Plan };
 
 const STATUS_TEXT = {
   saved: 'All changes saved',
@@ -129,6 +129,16 @@ export function AppShell({
     }
   }
 
+  async function newYear() {
+    let sources: { yearLabel: string; fileId: string }[] = [];
+    try {
+      sources = await sync.listYears();
+    } catch {
+      /* offer defaults only */
+    }
+    setScreen({ kind: 'new', sources });
+  }
+
   async function reSignIn() {
     try {
       await signIn();
@@ -166,8 +176,14 @@ export function AppShell({
           }}
         />
       )}
-      {screen.kind === 'picker' && <YearPicker listYears={listYears} onOpen={open} onNew={() => setScreen({ kind: 'new' })} />}
-      {screen.kind === 'new' && <NewYearDialog onCreate={create} onCancel={() => setScreen({ kind: 'picker' })} />}
+      {screen.kind === 'picker' && <YearPicker listYears={listYears} onOpen={open} onNew={() => void newYear()} />}
+      {screen.kind === 'new' && (
+        <NewYearDialog
+          onCreate={create}
+          onCancel={() => setScreen({ kind: 'picker' })}
+          sources={screen.sources.map((y) => ({ yearLabel: y.yearLabel, load: () => sync.readYear(y.fileId) }))}
+        />
+      )}
       {screen.kind === 'year' && (
         <PlanProvider initialPlan={screen.plan} sync={sync} status={status} statusDetail={detail}>
           <YearScreen />

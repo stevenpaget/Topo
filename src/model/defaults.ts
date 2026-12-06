@@ -82,6 +82,7 @@ export function newPlan(firstMondayISO: string, lastDayISO: string): Plan {
     events: [],
     themes: layThemes(weeks),
     flags: [],
+    outcomes: [],
   };
 }
 

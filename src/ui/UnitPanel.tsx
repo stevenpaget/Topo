@@ -220,7 +220,13 @@ export default function UnitPanel({ unitId, isNew, onClose }: { unitId: string; 
 
       <TextArea label="Notes" value={u.notes} onCommit={(notes) => update({ notes })} />
       <LinksEditor links={u.links} onChange={(links) => update({ links })} />
-      <ChipInput label="Outcome codes" addLabel="Add outcome code" values={u.outcomeCodes} onChange={(outcomeCodes) => update({ outcomeCodes })} />
+      <ChipInput
+        label="Outcome codes"
+        addLabel="Add outcome code"
+        values={u.outcomeCodes}
+        onChange={(outcomeCodes) => update({ outcomeCodes })}
+        options={plan.outcomes.map((o) => ({ value: o.code, label: o.description }))}
+      />
 
       <TextArea label="Prompt" value={u.prompt} onCommit={(prompt) => update({ prompt })} />
       <button type="button" onClick={() => copy(u.prompt, 'Prompt')} disabled={!u.prompt}>Copy prompt</button>

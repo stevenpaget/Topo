@@ -71,7 +71,7 @@ test('sub-headings and outcome codes', async () => {
   const panel = await openUnit(/^Ratios/);
   await userEvent.type(within(panel).getByRole('textbox', { name: 'New sub-heading' }), 'Percent{Enter}');
   expect(unit(lastSaved(), 'u-ratios').subheadings).toEqual(['Equivalent ratios', 'Unit rates', 'Percent']);
-  await userEvent.type(within(panel).getByRole('textbox', { name: 'Add outcome code' }), 'M7.N10.4{Enter}');
+  await userEvent.type(within(panel).getByRole('combobox', { name: 'Add outcome code' }), 'M7.N10.4{Enter}');
   expect(unit(lastSaved(), 'u-ratios').outcomeCodes).toEqual(['M7.N10.1', 'M7.N10.4']);
 });
 
@@ -152,4 +152,21 @@ test('length change applies on Enter and its choice box renders outside the pane
   await userEvent.click(within(dialog).getByRole('button', { name: 'Push later units' }));
   expect(unit(lastSaved(), 'u-ratios').length).toBe(3);
   expect(unit(lastSaved(), 'u-int').start).toBe(3);
+});
+
+test('outcome codes in a unit show their wording, suggest the year list, and flag unknown codes', async () => {
+  renderWithPlan(<YearScreen initialTab="year" />);
+  const panel = await openUnit(/^Ratios/);
+  expect(within(panel).getByText('M7.N10.1').closest('.code-chip')).toHaveAttribute('title', 'Generates equivalent ratios by iterating or partitioning a ratio.');
+  const input = within(panel).getByRole('combobox', { name: 'Add outcome code' });
+  const list = document.getElementById(input.getAttribute('list')!)!;
+  expect([...list.querySelectorAll('option')].map((o) => o.getAttribute('value'))).toEqual(['M7.N10.1', 'M7.N10.2', 'SC7.D.2']);
+  await userEvent.type(input, 'ZZ.9{Enter}');
+  expect(within(panel).getByText('ZZ.9').closest('.code-chip')).toHaveClass('unknown');
+});
+
+test('the Outcomes tab shows the year outcome list', async () => {
+  renderWithPlan(<YearScreen initialTab="year" />);
+  await userEvent.click(screen.getByRole('tab', { name: 'Outcomes' }));
+  expect(screen.getByRole('searchbox', { name: 'Search outcomes' })).toBeInTheDocument();
 });

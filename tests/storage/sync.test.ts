@@ -346,3 +346,16 @@ test('openYear on a migrated file backs up the original before saving', async ()
   expect(order).toContain('update');
   expect(order.indexOf('update')).toBeGreaterThan(0);
 });
+
+test('readYear reads another year without making it the open year', async () => {
+  const { sync, drive } = setup();
+  await sync.createYear(plan());
+  const f = yearFile(drive);
+  await sync.createYear(plan({ yearLabel: '2027-28', id: 'next' }));
+  const read = await sync.readYear(f.id);
+  expect(read.yearLabel).toBe('2026-27');
+  expect(read.outcomes.map((o) => o.code)).toContain('M7.N10.1');
+  sync.scheduleSave(plan({ yearLabel: '2027-28', id: 'next', units: [] }));
+  await vi.advanceTimersByTimeAsync(2000);
+  expect((drive.files.get(f.id)!.data as Plan).units).toHaveLength(2); // 2026-27 untouched
+});

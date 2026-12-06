@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import EventPanel from './EventPanel';
+import OutcomesView from './OutcomesView';
 import ThemeSpanPanel from './ThemeSpanPanel';
 import UnitPanel from './UnitPanel';
 import WeekView from './WeekView';
 import YearView, { type OpenTarget } from './YearView';
 
-type Tab = 'week' | 'year';
+type Tab = 'week' | 'year' | 'outcomes';
 
 export default function YearScreen({ initialTab = 'week' }: { initialTab?: Tab }) {
   const [tab, setTab] = useState<Tab>(initialTab);
@@ -31,8 +32,13 @@ export default function YearScreen({ initialTab = 'week' }: { initialTab?: Tab }
           <button type="button" role="tab" aria-selected={tab === 'year'} onClick={() => setTab('year')}>
             Year
           </button>
+          <button type="button" role="tab" aria-selected={tab === 'outcomes'} onClick={() => setTab('outcomes')}>
+            Outcomes
+          </button>
         </div>
-        {tab === 'week' ? <WeekView onOpen={setOpen} /> : <YearView onOpen={setOpen} />}
+        {tab === 'week' && <WeekView onOpen={setOpen} />}
+        {tab === 'year' && <YearView onOpen={setOpen} />}
+        {tab === 'outcomes' && <OutcomesView />}
       </div>
       {open?.kind === 'unit' && <UnitPanel key={open.id} unitId={open.id} isNew={open.isNew} onClose={close} />}
       {open?.kind === 'event' && <EventPanel key={open.id} eventId={open.id} isNew={open.isNew} onClose={close} />}

@@ -76,6 +76,27 @@ await page.screenshot({ path: `${shots}/topo-year-view.png` });
 await page.getByRole('tab', { name: 'This week' }).click();
 await page.screenshot({ path: `${shots}/topo-week-view.png` });
 
+// Outcomes: import a CSV, see the list, link a code to a unit
+await page.getByRole('tab', { name: 'Outcomes' }).click();
+const csv = 'subject,strand,learning_outcome,code,description\n' +
+  'Math 7,Number,Analyzes multiplicative relationships between equivalent ratios,M7.N10.1,Generates equivalent ratios.\n' +
+  'Math 7,Number,Analyzes multiplicative relationships between equivalent ratios,M7.N10.2,"Determines an unknown value, given two ratios."\n' +
+  'Science 7,Unit D: Structures and Forces,Forces within structures,SC7.D.2,Investigates forces within structures.\n';
+await page.getByLabel('Import CSV').setInputFiles({ name: 'outcomes.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
+await page.getByText('3 outcomes: Math 7 (2), Science 7 (1)').waitFor({ timeout: 5000 });
+check(true, 'outcome import preview');
+await page.getByRole('button', { name: 'Replace outcomes' }).click();
+check(await page.getByRole('region', { name: 'Science 7' }).isVisible(), 'outcomes listed by subject');
+await page.screenshot({ path: `${shots}/topo-outcomes.png` });
+await page.getByRole('tab', { name: 'Year' }).click();
+await page.getByRole('row', { name: 'Math 7' }).getByRole('button', { name: /^Ratios/ }).click();
+const codeBox = page.getByRole('complementary', { name: 'Unit details' }).getByRole('combobox', { name: 'Add outcome code' });
+await codeBox.fill('M7.N10.1');
+await codeBox.press('Enter');
+check((await page.locator('.code-chip', { hasText: 'M7.N10.1' }).getAttribute('title')) === 'Generates equivalent ratios.', 'unit outcome chip shows its wording');
+await page.getByRole('button', { name: 'Close panel' }).click();
+await page.waitForTimeout(2000);
+
 await page.reload();
 await page.getByRole('button', { name: 'Sign in with Google' }).click();
 await page.getByRole('button', { name: 'Open 2027-28' }).click();

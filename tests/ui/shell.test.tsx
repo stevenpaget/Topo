@@ -13,6 +13,7 @@ function fakeSync() {
     listYears: vi.fn(async () => [{ yearLabel: '2026-27', fileId: 'f1' }]),
     createYear: vi.fn(async () => {}),
     openYear: vi.fn(async () => plan()),
+    readYear: vi.fn(async () => plan()),
     scheduleSave: vi.fn(),
     flush: vi.fn(async () => {}),
     resolveConflict: vi.fn(async (): Promise<Plan | void> => ({ ...plan(), id: 'reloaded' })),

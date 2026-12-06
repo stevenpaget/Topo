@@ -159,3 +159,25 @@ button.danger { color: #9b2c1f; border-color: #e6c2bd; align-self: flex-start; }
 button.link { border: none; background: transparent; padding: 0; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; color: inherit; }
 .progress { font-size: 0.75rem; color: var(--muted); margin-left: 0.4rem; }
 button.small { font-size: 0.72rem; padding: 0.05rem 0.4rem; }
+
+/* Outcomes */
+.code-chip.unknown { background: #fff; border: 1px dashed #c8a06a; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.button-like { display: inline-flex; flex-direction: row; align-items: center; font-size: 1rem; color: inherit; border: 1px solid var(--line); background: var(--panel); border-radius: 6px; padding: 0.3rem 0.7rem; cursor: pointer; }
+.button-like:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }
+.outcomes-view { max-width: 60rem; }
+.outcomes-bar { display: flex; gap: 0.5rem; align-items: center; margin-bottom: 1rem; }
+.outcomes-bar input[type='search'] { flex: 1; }
+.import-preview { padding: 1rem 1.25rem; margin-bottom: 1rem; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+.import-preview .actions { display: flex; gap: 0.5rem; justify-content: flex-end; }
+.import-preview ul.error { margin: 0 0 0.5rem; padding-left: 1.2rem; }
+.warning { color: #7a4b0c; }
+.outcome-subject h3 { margin: 1.25rem 0 0.25rem; font-size: 1rem; }
+.outcome-strand h4 { margin: 0.75rem 0 0.25rem; font-size: 0.85rem; color: var(--muted); font-weight: 600; }
+.outcome-strand ul { list-style: none; margin: 0; padding: 0; }
+.outcome-strand li { display: flex; gap: 0.75rem; padding: 0.35rem 0; border-bottom: 1px solid var(--line); font-size: 0.9rem; }
+.outcome-code { flex: 0 0 7rem; font-family: ui-monospace, monospace; font-size: 0.8rem; padding-top: 0.1rem; }
+.outcome-text { display: flex; flex-direction: column; gap: 0.15rem; }
+.outcome-text small { color: var(--muted); font-size: 0.75rem; }
+.outcome-text small.used { color: #085041; }
+.empty { color: var(--muted); }

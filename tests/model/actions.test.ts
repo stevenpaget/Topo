@@ -74,3 +74,8 @@ test('plan/replace swaps the whole plan', () => {
   const other = { ...base(), id: 'other' };
   expect(planReducer(base(), { type: 'plan/replace', plan: other }).id).toBe('other');
 });
+
+test('outcomes/replace swaps the year outcome list', () => {
+  const o = { subject: 'Math 7', strand: 'Number', learningOutcome: '', code: 'M7.N1.1', description: 'x' };
+  expect(planReducer(base(), { type: 'outcomes/replace', outcomes: [o] }).outcomes).toEqual([o]);
+});

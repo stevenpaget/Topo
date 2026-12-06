@@ -42,3 +42,20 @@ test('cancel calls onCancel', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
   expect(onCancel).toHaveBeenCalled();
 });
+
+test('a new year can start from an earlier year’s classes and outcomes', async () => {
+  const onCreate = vi.fn<(p: Plan) => void>();
+  const source = {
+    subjects: [{ id: 'm', name: 'Math 7', accent: '#1D9E75', fill: '#E1F5EE', text: '#085041' }],
+    outcomes: [{ subject: 'Math 7', strand: 'Number', learningOutcome: '', code: 'M7.N1.1', description: 'x' }],
+  } as Plan;
+  render(<NewYearDialog onCreate={onCreate} onCancel={() => {}} sources={[{ yearLabel: '2026-27', load: async () => source }]} />);
+  setDate('First Monday', '2027-08-30');
+  setDate('Last day', '2028-06-30');
+  await userEvent.selectOptions(screen.getByLabelText('Classes and outcomes'), 'Copy from 2026-27');
+  await userEvent.click(screen.getByRole('button', { name: 'Create year' }));
+  const plan = onCreate.mock.calls[0][0];
+  expect(plan.subjects).toEqual(source.subjects);
+  expect(plan.outcomes).toEqual(source.outcomes);
+  expect(plan.yearLabel).toBe('2027-28');
+});

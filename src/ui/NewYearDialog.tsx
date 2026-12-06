@@ -8,7 +8,21 @@ function isMonday(iso: string): boolean {
   return !Number.isNaN(Date.UTC(y, m - 1, d)) && new Date(Date.UTC(y, m - 1, d)).getUTCDay() === 1;
 }
 
-export default function NewYearDialog({ onCreate, onCancel }: { onCreate: (plan: Plan) => void; onCancel: () => void }) {
+export type YearSource = { yearLabel: string; load: () => Promise<Plan> };
+
+export default function NewYearDialog({
+  onCreate,
+  onCancel,
+  sources = [],
+}: {
+  onCreate: (plan: Plan) => void;
+  onCancel: () => void;
+  /** Earlier years whose classes and outcomes can seed the new year. */
+  sources?: YearSource[];
+}) {
+  const [from, setFrom] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [loadError, setLoadError] = useState('');
   const [first, setFirst] = useState('');
   const [last, setLast] = useState('');
   const [breaks, setBreaks] = useState<Set<number>>(new Set());
@@ -23,10 +37,25 @@ export default function NewYearDialog({ onCreate, onCancel }: { onCreate: (plan:
     setBreaks(next);
   }
 
-  function create() {
+  async function create() {
     const plan = newPlan(first, last);
     plan.weeks = plan.weeks.map((w, i) => ({ ...w, isBreak: breaks.has(i) }));
     plan.themes = layThemes(plan.weeks);
+    const source = sources.find((s) => s.yearLabel === from);
+    if (source) {
+      setBusy(true);
+      setLoadError('');
+      try {
+        const prev = await source.load();
+        plan.subjects = structuredClone(prev.subjects);
+        plan.outcomes = structuredClone(prev.outcomes);
+      } catch (e) {
+        setLoadError(`Could not read ${source.yearLabel}: ${e instanceof Error ? e.message : String(e)}`);
+        return;
+      } finally {
+        setBusy(false);
+      }
+    }
     onCreate(plan);
   }
 
@@ -44,6 +73,18 @@ export default function NewYearDialog({ onCreate, onCancel }: { onCreate: (plan:
         </label>
       </div>
       {error && <p className="error" role="alert">{error}</p>}
+      {sources.length > 0 && (
+        <label>
+          Classes and outcomes
+          <select value={from} onChange={(e) => setFrom(e.target.value)}>
+            <option value="">Topo defaults (no outcomes)</option>
+            {sources.map((s) => (
+              <option key={s.yearLabel} value={s.yearLabel}>{`Copy from ${s.yearLabel}`}</option>
+            ))}
+          </select>
+        </label>
+      )}
+      {loadError && <p className="error" role="alert">{loadError}</p>}
       {weeks.length > 0 && (
         <>
           <p>Tick the weeks with no classes (winter break, spring break and so on). You can change these later.</p>
@@ -68,7 +109,7 @@ export default function NewYearDialog({ onCreate, onCancel }: { onCreate: (plan:
         <button type="button" onClick={onCancel}>
           Cancel
         </button>
-        <button type="button" className="primary" onClick={create} disabled={!weeks.length}>
+        <button type="button" className="primary" onClick={() => void create()} disabled={!weeks.length || busy}>
           Create year
         </button>
       </div>

@@ -12,7 +12,7 @@ function plan(units: Unit[], breaks: number[] = [], nWeeks = 12): Plan {
       { id: 'math', name: 'Math', accent: '', fill: '', text: '' },
       { id: 'sci', name: 'Sci', accent: '', fill: '', text: '' },
     ],
-    units, events: [], themes: [], flags: [],
+    units, events: [], themes: [], flags: [], outcomes: [],
   };
 }
 const u = (id: string, start: number, length: number, extra: Partial<Unit> = {}) =>
