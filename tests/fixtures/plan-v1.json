@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "plan-1",
+  "yearLabel": "2026-27",
+  "weeks": [
+    { "mondayISO": "2026-08-31", "label": "Aug 31–Sep 4", "isBreak": false, "note": "" },
+    { "mondayISO": "2026-09-07", "label": "Sep 7–11", "isBreak": false, "note": "Labour Day Mon" },
+    { "mondayISO": "2026-09-14", "label": "Sep 14–18", "isBreak": false, "note": "" },
+    { "mondayISO": "2026-09-21", "label": "Sep 21–25", "isBreak": false, "note": "" },
+    { "mondayISO": "2026-09-28", "label": "Sep 28–Oct 2", "isBreak": false, "note": "" },
+    { "mondayISO": "2026-10-05", "label": "Oct 5–9", "isBreak": false, "note": "" }
+  ],
+  "subjects": [
+    { "id": "math7", "name": "Math 7", "accent": "#1D9E75", "fill": "#E1F5EE", "text": "#085041" },
+    { "id": "science", "name": "Science", "accent": "#639922", "fill": "#EAF3DE", "text": "#27500A" }
+  ],
+  "units": [
+    { "id": "u-ratios", "name": "Ratios", "subjectIds": ["math7"], "start": 0, "length": 2, "pinned": false,
+      "subheadings": ["Equivalent ratios", "Unit rates"], "notes": "", "links": [], "outcomeCodes": ["M7.N10.1"],
+      "prompt": "", "flagIds": [], "themeNotes": {},
+      "lessons": [{ "id": "l1", "title": "3.01", "weekOffset": 0, "outcomeCodes": [], "prompt": "", "notes": "", "done": true }] },
+    { "id": "u-struct", "name": "Structures", "subjectIds": ["science"], "start": 2, "length": 3, "pinned": false,
+      "subheadings": [], "notes": "", "links": [], "outcomeCodes": [], "prompt": "", "flagIds": [], "themeNotes": { "t1": "Belonging through team builds" },
+      "lessons": [] }
+  ],
+  "events": [
+    { "id": "e-bike", "name": "Bikepacking camp", "type": "capstone", "start": 4, "end": 4, "datesText": "Sep 29–Oct 2",
+      "notes": "", "links": [], "unitIds": [], "flagIds": [] }
+  ],
+  "themes": [
+    { "id": "t1", "name": "Sense of Belonging", "start": 0, "end": 4, "description": "", "journalPrompts": [],
+      "reflectionTools": [], "capstoneEventId": "e-bike", "notes": "" }
+  ],
+  "flags": []
+}
